@@ -111,6 +111,7 @@ def lift_game_to_cache(game: dict):
     run_py(ROOT / "tools/run_lift.py", game_dir)
     run_py(BUILD_TOOLS / "make_pe_tables.py")
     run_py(LIFTER / "tools/call_protocol.py", "--out", ROOT / "build/call-protocol/summary.json")
+    run_py(LIFTER / "tools/call_protocol.py", "--out", ROOT / "build/call-protocol-v2/summary.json")
 
     # 4. Save everything into lifted_cache/<gid>/
     cache = ROOT / "lifted_cache" / gid
@@ -120,6 +121,8 @@ def lift_game_to_cache(game: dict):
     shutil.copytree(ROOT / "generated", cache / "generated")
     if (ROOT / "build/call-protocol").exists():
         shutil.copytree(ROOT / "build/call-protocol", cache / "build/call-protocol")
+    if (ROOT / "build/call-protocol-v2").exists():
+        shutil.copytree(ROOT / "build/call-protocol-v2", cache / "build/call-protocol-v2")
     shutil.copy2(ROOT / "config/modules.json", cache / "modules.json")
     shutil.copy2(ROOT / "android/game/pe_tables.inc", cache / "pe_tables.inc")
 

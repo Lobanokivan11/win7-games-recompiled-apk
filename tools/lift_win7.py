@@ -45,3 +45,4 @@ def analyze_and_lift_game(game_id: str, game_dir: Path, modules_cfg: dict):
     # and generate PE tables + whole-program call protocol summary
     run([ROOT / "ext/android-port-build/tools/make_pe_tables.py"])
     run([LIFTER / "tools/call_protocol.py", "--out", ROOT / "build/call-protocol/summary.json"])
+    run([LIFTER / "tools/call_protocol.py", "--out", ROOT / "build/call-protocol-v2/summary.json"])
