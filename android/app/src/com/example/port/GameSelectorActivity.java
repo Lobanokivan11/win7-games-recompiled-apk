@@ -42,6 +42,7 @@ public class GameSelectorActivity extends Activity {
                     PortConfig.selectGame(selected.id, selected.lib, selected.exe, selected.assetDir);
 
                     Intent intent = new Intent(this, GameActivity.class);
+                    intent.putExtra("GAME_ID", selected.id);
                     intent.putExtra("GAME_DIR", targetDir.getAbsolutePath());
                     intent.putExtra("GAME_EXE", selected.exe);
                     intent.putExtra("GAME_LIB", selected.lib);
