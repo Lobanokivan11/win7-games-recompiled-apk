@@ -46,24 +46,188 @@
   },
   "distributions": [
     {
-      "id": "game",
-      "title": "My Game",
+      "id": "Backgammon",
+      "title": "Backgammon",
       "activity": "com.example.port.GameActivity",
-      "renderers": [
-        "dxvk-turnip",
-        "dxvk",
-        "gles"
-      ],
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
       "parts": [
         {
-          "id": "game",
-          "title": "Game data",
-          "folder": "{storage}/game",
+          "id": "Backgammon",
+          "title": "Backgammon files",
+          "folder": "{storage}/Backgammon",
           "fixed": false,
-          "marker": "TODO/GameData/",
-          "required": [
-            "TODO/GameData/"
-          ],
+          "marker": "bckgzm.exe",
+          "required": ["bckgzm.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Checkers",
+      "title": "Checkers",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Checkers",
+          "title": "Checkers files",
+          "folder": "{storage}/Checkers",
+          "fixed": false,
+          "marker": "chkrzm.exe",
+          "required": ["chkrzm.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Chess",
+      "title": "Chess",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Chess",
+          "title": "Chess files",
+          "folder": "{storage}/Chess",
+          "fixed": false,
+          "marker": "chess.exe",
+          "required": ["chess.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "FreeCell",
+      "title": "FreeCell",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "FreeCell",
+          "title": "FreeCell files",
+          "folder": "{storage}/FreeCell",
+          "fixed": false,
+          "marker": "FreeCell.exe",
+          "required": ["FreeCell.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Hearts",
+      "title": "Hearts",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Hearts",
+          "title": "Hearts files",
+          "folder": "{storage}/Hearts",
+          "fixed": false,
+          "marker": "Hearts.exe",
+          "required": ["Hearts.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Mahjong",
+      "title": "Mahjong",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Mahjong",
+          "title": "Mahjong files",
+          "folder": "{storage}/Mahjong",
+          "fixed": false,
+          "marker": "Mahjong.exe",
+          "required": ["Mahjong.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Minesweeper",
+      "title": "Minesweeper",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Minesweeper",
+          "title": "Minesweeper files",
+          "folder": "{storage}/Minesweeper",
+          "fixed": false,
+          "marker": "Minesweeper.exe",
+          "required": ["Minesweeper.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Purble_Place",
+      "title": "Purble Place",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Purble_Place",
+          "title": "Purble Place files",
+          "folder": "{storage}/Purble_Place",
+          "fixed": false,
+          "marker": "PurblePlace.exe",
+          "required": ["PurblePlace.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Solitaire",
+      "title": "Solitaire",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Solitaire",
+          "title": "Solitaire files",
+          "folder": "{storage}/Solitaire",
+          "fixed": false,
+          "marker": "Solitaire.exe",
+          "required": ["Solitaire.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "Spades",
+      "title": "Spades",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "Spades",
+          "title": "Spades files",
+          "folder": "{storage}/Spades",
+          "fixed": false,
+          "marker": "shvlzm.exe",
+          "required": ["shvlzm.exe"],
+          "mount": true
+        }
+      ]
+    },
+    {
+      "id": "SpiderSolitaire",
+      "title": "Spider Solitaire",
+      "activity": "com.example.port.GameActivity",
+      "renderers": ["dxvk-turnip", "dxvk", "gles"],
+      "parts": [
+        {
+          "id": "SpiderSolitaire",
+          "title": "Spider Solitaire files",
+          "folder": "{storage}/SpiderSolitaire",
+          "fixed": false,
+          "marker": "SpiderSolitaire.exe",
+          "required": ["SpiderSolitaire.exe"],
           "mount": true
         }
       ]
