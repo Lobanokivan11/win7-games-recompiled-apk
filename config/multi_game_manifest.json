@@ -1,0 +1,79 @@
+[
+  {
+    "id": "Backgammon",
+    "title": "Backgammon",
+    "lib": "port_Backgammon",
+    "exe": "bckgzm.exe",
+    "asset_dir": "games/Backgammon"
+  },
+  {
+    "id": "Checkers",
+    "title": "Checkers",
+    "lib": "port_Checkers",
+    "exe": "chkrzm.exe",
+    "asset_dir": "games/Checkers"
+  },
+  {
+    "id": "Chess",
+    "title": "Chess",
+    "lib": "port_Chess",
+    "exe": "chess.exe",
+    "asset_dir": "games/Chess"
+  },
+  {
+    "id": "FreeCell",
+    "title": "Freecell",
+    "lib": "port_FreeCell",
+    "exe": "FreeCell.exe",
+    "asset_dir": "games/FreeCell"
+  },
+  {
+    "id": "Hearts",
+    "title": "Hearts",
+    "lib": "port_Hearts",
+    "exe": "Hearts.exe",
+    "asset_dir": "games/Hearts"
+  },
+  {
+    "id": "Mahjong",
+    "title": "Mahjong",
+    "lib": "port_Mahjong",
+    "exe": "Mahjong.exe",
+    "asset_dir": "games/Mahjong"
+  },
+  {
+    "id": "Minesweeper",
+    "title": "Minesweeper",
+    "lib": "port_Minesweeper",
+    "exe": "Minesweeper.exe",
+    "asset_dir": "games/Minesweeper"
+  },
+  {
+    "id": "Purble Place",
+    "title": "Purble Place",
+    "lib": "port_Purble Place",
+    "exe": "PurblePlace.exe",
+    "asset_dir": "games/Purble Place"
+  },
+  {
+    "id": "Solitaire",
+    "title": "Solitaire",
+    "lib": "port_Solitaire",
+    "exe": "Solitaire.exe",
+    "asset_dir": "games/Solitaire"
+  },
+  {
+    "id": "Spades",
+    "title": "Spades",
+    "lib": "port_Spades",
+    "exe": "shvlzm.exe",
+    "asset_dir": "games/Spades"
+  },
+  {
+    "id": "SpiderSolitaire",
+    "title": "Spidersolitaire",
+    "lib": "port_SpiderSolitaire",
+    "exe": "SpiderSolitaire.exe",
+    "asset_dir": "games/SpiderSolitaire"
+  }
+]
