@@ -120,7 +120,6 @@ def lift_game_to_cache(game: dict):
     shutil.copytree(ROOT / "generated", cache / "generated")
     if (ROOT / "build/call-protocol").exists():
         shutil.copytree(ROOT / "build/call-protocol", cache / "build/call-protocol")
-        shutil.copytree(ROOT / "build/call-protocol-v2", cache / "build/call-protocol-v2")
     shutil.copy2(ROOT / "config/modules.json", cache / "modules.json")
     shutil.copy2(ROOT / "android/game/pe_tables.inc", cache / "pe_tables.inc")
 

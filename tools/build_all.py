@@ -48,7 +48,6 @@ def build_single_library(game: dict):
     # 1. Restore this game's lifted C, call-protocol/x87 plans, modules.json, and pe_tables.inc
     sync_dir(cache / "generated", ROOT / "generated")
     sync_dir(cache / "build" / "call-protocol", ROOT / "build/call-protocol")
-    sync_dir(cache / "build" / "call-protocol-v2", ROOT / "build/call-protocol-v2")
     shutil.copy2(cache / "modules.json", ROOT / "config/modules.json")
     shutil.copy2(cache / "pe_tables.inc", ROOT / "android/game/pe_tables.inc")
 
