@@ -16,3 +16,6 @@
 [submodule "ext/x86-recomp-lifter"]
 	path = ext/x86-recomp-lifter
 	url = https://github.com/Plastiquewind/x86-recomp-lifter.git
+[submodule "base-files"]
+	path = base-files
+	url = https://github.com/Lobanokivan11/win7games.git
