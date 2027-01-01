@@ -13,17 +13,17 @@ BUILD_TOOLS = ROOT / "ext/android-port-build/tools"
 BASE_FILES = ROOT / "base-files/win7games32"
 
 GAMES = [
-    {"id": "Backgammon",      "title": "Backgammon",       "lib": "port_Backgammon",      "exe": "bckgzm.exe",          "src_sub": "Multiplayer/Backgammon"},
-    {"id": "Checkers",        "title": "Checkers",         "lib": "port_Checkers",        "exe": "chkrzm.exe",          "src_sub": "Multiplayer/Checkers"},
-    {"id": "Chess",           "title": "Chess",            "lib": "port_Chess",           "exe": "chess.exe",           "src_sub": "Chess"},
-    {"id": "FreeCell",        "title": "FreeCell",         "lib": "port_FreeCell",        "exe": "FreeCell.exe",        "src_sub": "FreeCell"},
-    {"id": "Hearts",          "title": "Hearts",           "lib": "port_Hearts",          "exe": "Hearts.exe",          "src_sub": "Hearts"},
-    {"id": "Mahjong",         "title": "Mahjong",          "lib": "port_Mahjong",         "exe": "Mahjong.exe",         "src_sub": "Mahjong"},
-    {"id": "Minesweeper",     "title": "Minesweeper",      "lib": "port_Minesweeper",     "exe": "Minesweeper.exe",     "src_sub": "Minesweeper"},
-    {"id": "Purble_Place",    "title": "Purble Place",     "lib": "port_Purble_Place",    "exe": "PurblePlace.exe",     "src_sub": "Purble Place"},
-    {"id": "Solitaire",       "title": "Solitaire",        "lib": "port_Solitaire",       "exe": "Solitaire.exe",       "src_sub": "Solitaire"},
-    {"id": "Spades",          "title": "Spades",           "lib": "port_Spades",          "exe": "shvlzm.exe",          "src_sub": "Multiplayer/Spades"},
-    {"id": "SpiderSolitaire", "title": "Spider Solitaire", "lib": "port_SpiderSolitaire", "exe": "SpiderSolitaire.exe", "src_sub": "SpiderSolitaire"},
+    {"id": "Backgammon",      "title": "Backgammon",       "lib": "port_backgammon",      "exe": "bckgzm.exe",          "src_sub": "Multiplayer/Backgammon"},
+    {"id": "Checkers",        "title": "Checkers",         "lib": "port_checkers",        "exe": "chkrzm.exe",          "src_sub": "Multiplayer/Checkers"},
+    {"id": "Chess",           "title": "Chess",            "lib": "port_chess",           "exe": "chess.exe",           "src_sub": "Chess"},
+    {"id": "FreeCell",        "title": "FreeCell",         "lib": "port_freeCell",        "exe": "FreeCell.exe",        "src_sub": "FreeCell"},
+    {"id": "Hearts",          "title": "Hearts",           "lib": "port_hearts",          "exe": "Hearts.exe",          "src_sub": "Hearts"},
+    {"id": "Mahjong",         "title": "Mahjong",          "lib": "port_mahjong",         "exe": "Mahjong.exe",         "src_sub": "Mahjong"},
+    {"id": "Minesweeper",     "title": "Minesweeper",      "lib": "port_minesweeper",     "exe": "Minesweeper.exe",     "src_sub": "Minesweeper"},
+    {"id": "Purble_Place",    "title": "Purble Place",     "lib": "port_purble_place",    "exe": "PurblePlace.exe",     "src_sub": "Purble Place"},
+    {"id": "Solitaire",       "title": "Solitaire",        "lib": "port_solitaire",       "exe": "Solitaire.exe",       "src_sub": "Solitaire"},
+    {"id": "Spades",          "title": "Spades",           "lib": "port_spades",          "exe": "shvlzm.exe",          "src_sub": "Multiplayer/Spades"},
+    {"id": "SpiderSolitaire", "title": "Spider Solitaire", "lib": "port_spiderSolitaire", "exe": "SpiderSolitaire.exe", "src_sub": "SpiderSolitaire"},
 ]
 
 def sha256_file(path: Path) -> str:
@@ -81,7 +81,7 @@ def lift_game_to_cache(game: dict):
     build_json = ROOT / "android/game/build.json"
     bcfg = json.loads(build_json.read_text(encoding="utf-8"))
     bcfg["edition"] = gid
-    bcfg["library"] = f"port_{gid}"
+    bcfg["library"] = f"port_{gid.lower()}"
     build_json.write_text(json.dumps(bcfg, indent=2), encoding="utf-8")
 
     # 2. Run function discovery + lift for each module
