@@ -4,7 +4,7 @@ package com.example.port;
  *  and android/game/port_game.h (PORT_LOG_TAG, PORT_LOG_FILE). */
 final class PortConfig {
     static String SELECTED_ID = "Solitaire";
-    static String LIBRARY = "port_Solitaire";      /* lib<library>.so */
+    static String LIBRARY = "port_solitaire";      /* lib<library>.so */
     static String LOG_TAG = "Solitaire";           /* PORT_LOG_TAG */
     static String LOG_FILE = "Solitaire.log";      /* PORT_LOG_FILE, in userdata */
 
