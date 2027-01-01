@@ -51,7 +51,13 @@ def generate_modules_json(game_dir: Path, exe_name: str) -> dict:
         run_py(PCRECOMP / "pe/pe_analyze.py", p, "--json", pe_tmp)
         pe_info = json.loads(pe_tmp.read_text(encoding="utf-8"))
         image_base = hex(pe_info.get("image_base", 0x400000))
-
+        has_code = any(
+            sec.get("is_code") or (sec.get("characteristics", 0) & 0x20)
+            for sec in pe_info.get("sections", [])
+        )
+        if not is_exe and (not has_code or pe_info.get("code_size", 1) == 0):
+            print(f"Skipping resource-only DLL (no code to lift): {p.name}")
+            continue
         modules.append({
             "name": base_name,
             "file": p.name,
@@ -67,7 +73,9 @@ def lift_game_to_cache(game: dict):
     game_dir = BASE_FILES / game["src_sub"]
     if not game_dir.is_dir():
         raise FileNotFoundError(f"Missing game folder: {game_dir}")
-
+    if (ROOT / "lifted_cache" / gid / "pe_tables.inc").exists():
+        print(f"\n=== Skipping {gid} (already cached in lifted_cache/{gid}) ===")
+        return
     print(f"\n=== Analyzing & Lifting {gid} ===")
     for d in (ROOT / "generated", ROOT / "build/call-protocol", ROOT / "analysis" / gid):
         if d.exists():
