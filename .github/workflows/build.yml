@@ -34,18 +34,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
       - name: Install system build tools and glslangValidator
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             cmake ninja-build meson pkg-config \
-            glslang-tools flex bison p7zip-full
+            glslang-tools flex bison p7zip-full python3 python-is-python3
 
       - name: Install Android SDK components (NDK 27.2.12479018 & Build-Tools 36.0.0)
         run: |
