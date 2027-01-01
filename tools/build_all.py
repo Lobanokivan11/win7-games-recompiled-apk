@@ -91,7 +91,7 @@ def stage_all_assets():
     ASSETS_GAMES_DIR.mkdir(parents=True, exist_ok=True)
     for game in GAMES:
         gid = game["id"]
-        src_dir = ROOT / "game_files" / gid
+        src_dir = ROOT / "game-files" / "win7games32" / gid
         dst_dir = ASSETS_GAMES_DIR / gid
         if not src_dir.exists():
             raise FileNotFoundError(f"Missing PC game folder: {src_dir}")
