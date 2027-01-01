@@ -11,18 +11,20 @@ ANDROID_BUILD_DIR = ROOT / "build/android"
 STAGED_LIBS_DIR = ROOT / "build/multi_libs"
 ASSETS_GAMES_DIR = ROOT / "android/app/assets/games"
 
+BASE_FILES = ROOT / "base-files/win7games32"
+
 GAMES = [
-    {"id": "Backgammon",      "title": "Backgammon",       "lib": "port_Backgammon",      "exe": "bckgzm.exe"},
-    {"id": "Checkers",        "title": "Checkers",         "lib": "port_Checkers",        "exe": "chkrzm.exe"},
-    {"id": "Chess",           "title": "Chess",            "lib": "port_Chess",           "exe": "chess.exe"},
-    {"id": "FreeCell",        "title": "FreeCell",         "lib": "port_FreeCell",        "exe": "FreeCell.exe"},
-    {"id": "Hearts",          "title": "Hearts",           "lib": "port_Hearts",          "exe": "Hearts.exe"},
-    {"id": "Mahjong",         "title": "Mahjong",          "lib": "port_Mahjong",         "exe": "Mahjong.exe"},
-    {"id": "Minesweeper",     "title": "Minesweeper",      "lib": "port_Minesweeper",     "exe": "Minesweeper.exe"},
-    {"id": "Purble_Place",    "title": "Purble Place",     "lib": "port_Purble_Place",    "exe": "PurblePlace.exe"},
-    {"id": "Solitaire",       "title": "Solitaire",        "lib": "port_Solitaire",       "exe": "Solitaire.exe"},
-    {"id": "Spades",          "title": "Spades",           "lib": "port_Spades",          "exe": "shvlzm.exe"},
-    {"id": "SpiderSolitaire", "title": "Spider Solitaire", "lib": "port_SpiderSolitaire", "exe": "SpiderSolitaire.exe"},
+    {"id": "Backgammon",      "title": "Backgammon",       "lib": "port_Backgammon",      "exe": "bckgzm.exe",          "src_sub": "Multiplayer/Backgammon"},
+    {"id": "Checkers",        "title": "Checkers",         "lib": "port_Checkers",        "exe": "chkrzm.exe",          "src_sub": "Multiplayer/Checkers"},
+    {"id": "Chess",           "title": "Chess",            "lib": "port_Chess",           "exe": "chess.exe",           "src_sub": "Chess"},
+    {"id": "FreeCell",        "title": "FreeCell",         "lib": "port_FreeCell",        "exe": "FreeCell.exe",        "src_sub": "FreeCell"},
+    {"id": "Hearts",          "title": "Hearts",           "lib": "port_Hearts",          "exe": "Hearts.exe",          "src_sub": "Hearts"},
+    {"id": "Mahjong",         "title": "Mahjong",          "lib": "port_Mahjong",         "exe": "Mahjong.exe",         "src_sub": "Mahjong"},
+    {"id": "Minesweeper",     "title": "Minesweeper",      "lib": "port_Minesweeper",     "exe": "Minesweeper.exe",     "src_sub": "Minesweeper"},
+    {"id": "Purble_Place",    "title": "Purble Place",     "lib": "port_Purble_Place",    "exe": "PurblePlace.exe",     "src_sub": "Purble Place"},
+    {"id": "Solitaire",       "title": "Solitaire",        "lib": "port_Solitaire",       "exe": "Solitaire.exe",       "src_sub": "Solitaire"},
+    {"id": "Spades",          "title": "Spades",           "lib": "port_Spades",          "exe": "shvlzm.exe",          "src_sub": "Multiplayer/Spades"},
+    {"id": "SpiderSolitaire", "title": "Spider Solitaire", "lib": "port_SpiderSolitaire", "exe": "SpiderSolitaire.exe", "src_sub": "SpiderSolitaire"},
 ]
 
 def run_py(script: Path, *args, env=None):
