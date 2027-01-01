@@ -62,7 +62,7 @@ def generate_modules_json(game_dir: Path, exe_name: str) -> dict:
 def lift_game_to_cache(game: dict):
     gid = game["id"]
     exe_name = game["exe"]
-    game_dir = ROOT / "game_files" / gid
+    game_dir = ROOT / "base-files" / "win7games32" / gid
     if not game_dir.is_dir():
         raise FileNotFoundError(f"Missing game folder: {game_dir}")
 
