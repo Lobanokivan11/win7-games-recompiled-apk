@@ -6,7 +6,7 @@ on:
       skip_lift:
         description: "Reuse cached lifted_cache/ if available"
         required: false
-        default: false
+        default: true
         type: boolean
   push:
     branches:
@@ -78,23 +78,6 @@ jobs:
             lifted_cache
             analysis
           key: lifted-games-${{ hashFiles('tools/lift_all.py', 'tools/run_lift.py', 'ext/x86-recomp-lifter/**') }}
-
-      - name: Unpack private game files (from encrypted secret or local runner path)
-        env:
-          GAME_FILES_ARCHIVE_URL: ${{ secrets.GAME_FILES_ARCHIVE_URL }}
-          GAME_FILES_PASSWORD: ${{ secrets.GAME_FILES_PASSWORD }}
-        run: |
-          mkdir -p base-files
-          if [ -n "$GAME_FILES_ARCHIVE_URL" ]; then
-            curl -fSL "$GAME_FILES_ARCHIVE_URL" -o /tmp/win7games32.7z
-            7z x /tmp/win7games32.7z -p"$GAME_FILES_PASSWORD" -obase-files/ -y
-            rm -f /tmp/win7games32.7z
-          elif [ -d "/opt/private-game-files/win7games32" ]; then
-            cp -r /opt/private-game-files/win7games32 base-files/
-          else
-            echo "ERROR: Provide GAME_FILES_ARCHIVE_URL secret or mount /opt/private-game-files/win7games32 on a self-hosted runner."
-            exit 1
-          fi
 
       - name: Configure local.json for Linux CI paths
         run: |
