@@ -3,6 +3,7 @@ package com.example.port;
 import android.app.Activity;
 import android.os.Bundle;
 import android.os.Handler;
+import android.system.Os;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.SurfaceHolder;
@@ -20,13 +21,7 @@ import port.app.FpsCounter;
 import port.app.FpsOverlay;
 import port.app.SystemInfo;
 
-/** The game's activity: the launcher starts it with the chosen renderer and folders (Launch), it loads the native
- *  library (the lifted game and the Win32 host), hands it the surface and the userdata folder, and reports the
- *  game's state back to the launcher. A starting point: add the game's controls, settings and text input here
- *  (see the Arkham City port's GameActivity for a full one). */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
-    /* The host's entry points (android-win32-d3d9-host, host/android_main.c); PORT_JNI in port_game.h must name
-       this package and class. */
     static native void nativeSurface(Surface surface);
     static native int nativeConfigure(int fps, int queryWaitUs, int precacheWaitUs, boolean benchmark);
     static native int nativeStart(String userdata, String renderer, boolean fixedSeed, int renderWidth, int renderHeight, int executionMode);
@@ -59,14 +54,35 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         root.addView(status, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+
             | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
 
+        /* 1. Sync PortConfig from the selector Intent (safe across :game process) */
+        String gameId = getIntent().getStringExtra("GAME_ID");
+        String gameLib = getIntent().getStringExtra("GAME_LIB");
+        String gameDir = getIntent().getStringExtra("GAME_DIR");
+        if (gameId != null && gameLib != null) {
+            PortConfig.selectGame(gameId, gameLib);
+        }
+
+        /* 2. Load the chosen game's native library */
         System.loadLibrary(PortConfig.LIBRARY);
+
         try {
-            launch = Launch.attach(this);   /* before native code: PORT_* in the process environment */
+            launch = Launch.attach(this);   /* sets PORT_* in the process environment if launched via launcher */
         } catch (RuntimeException noLauncher) {
             android.util.Log.w(PortConfig.LOG_TAG, "launcher: " + noLauncher);
         }
+
+        /* 3. Override PORT_GAME_DIR so the host reads the extracted game folder */
+        if (gameDir != null) {
+            try {
+                Os.setenv("PORT_GAME_DIR", gameDir, true);
+            } catch (Exception e) {
+                android.util.Log.e(PortConfig.LOG_TAG, "setenv PORT_GAME_DIR failed", e);
+            }
+        }
+
         status.setText(say("Loading…", "Загрузка…", "Wird geladen…", "Wczytywanie…"));
         try {
             PortCrypto.init(getExternalFilesDir(null));
@@ -79,11 +95,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private void startIfReady() {
         if (started || !surfaceReady || displayWidth == 0) return;
-        File userdata = new File(getExternalFilesDir(null), "userdata");
+
+        /* 4. Isolate userdata per game so saves/configs don't collide */
+        File userdata = new File(getExternalFilesDir(null), "userdata/" + PortConfig.SELECTED_ID);
         if (!userdata.isDirectory() && !userdata.mkdirs()) {
             refuse(say("Could not create ", "Не удалось создать ", "Konnte nicht angelegt werden: ", "Nie udało się utworzyć ") + userdata);
             return;
         }
+
         String renderer = launch != null && launch.renderer() != null ? launch.renderer() : "gles";
         int error = nativeConfigure(60, getIntent().getIntExtra("queryWaitUs", 0), getIntent().getIntExtra("precacheWaitUs", 50), false);
         if (error == 0) error = nativeStart(userdata.getAbsolutePath(), renderer, false, displayWidth, displayHeight, 0);
@@ -94,7 +113,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
         started = true;
         if (launch != null) launch.starting();
-        int counter = FpsCounter.mode(android.system.Os.getenv("PORT_OPTION_FPS_COUNTER"), FpsCounter.OFF);
+        int counter = FpsCounter.mode(Os.getenv("PORT_OPTION_FPS_COUNTER"), FpsCounter.OFF);
         if (counter != FpsCounter.OFF) {
             float scale = FpsCounter.hudScale(getResources().getDisplayMetrics().density);
             if (counter == FpsCounter.FRAME_RATE) fpsOverlay = FpsOverlay.frameRateOnly(this, scale, GameActivity::nativeFrameTimes);
@@ -107,8 +126,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         handler.post(progress);
     }
 
-    /** The game's state twice a second: Integer.MAX_VALUE once a frame was shown, MIN_VALUE while it runs
-     *  without one, else its exit code. */
     private final Runnable progress = new Runnable() {
         @Override public void run() {
             int result = nativeStatus();
@@ -117,9 +134,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (launch != null) launch.firstFrame(root);
             } else if (result != Integer.MIN_VALUE) {
                 if (launch != null) launch.exited(result);
-                status.setText(String.format(java.util.Locale.ROOT, say("The game stopped: code %d. Log: userdata/%s",
-                    "Игра остановилась: код %d. Журнал: userdata/%s", "Das Spiel wurde beendet: Code %d. Protokoll: userdata/%s",
-                    "Gra zatrzymała się: kod %d. Dziennik: userdata/%s"), result, PortConfig.LOG_FILE));
+                status.setText(String.format(java.util.Locale.ROOT,
+                    say("The game stopped: code %d. Log: userdata/%s/%s",
+                        "Игра остановилась: код %d. Журнал: userdata/%s/%s",
+                        "Das Spiel wurde beendet: Code %d. Protokoll: userdata/%s/%s",
+                        "Gra zatrzymała się: kod %d. Dziennik: userdata/%s/%s"),
+                    result, PortConfig.SELECTED_ID, PortConfig.LOG_FILE));
                 status.setVisibility(View.VISIBLE);
                 return;
             }
@@ -127,7 +147,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
     };
 
-    /** A message in the launcher's language (the device's without the launcher). */
     private String say(String english, String russian, String german, String polish) {
         String language = launch != null ? launch.language() : java.util.Locale.getDefault().getLanguage();
         switch (language) {
@@ -155,8 +174,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override protected void onPause() { if (fpsOverlay != null) fpsOverlay.stop(); nativePause(true); super.onPause(); }
     @Override protected void onDestroy() { handler.removeCallbacks(progress); super.onDestroy(); }
 
-    /** Keyboard keys go to the game as Windows virtual-key codes; extend the map (and add gamepad handling through
-     *  nativeGamepad) as the game needs. */
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         int vk = virtualKey(event.getKeyCode());
         if (vk != 0 && started) {
