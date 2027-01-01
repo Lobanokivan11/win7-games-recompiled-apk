@@ -18,7 +18,7 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
     </activity>
-    <activity android:name=".GameActivity" android:exported="true" android:screenOrientation="sensorLandscape"
+    <activity android:name=".GameActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:process=":game"
         android:windowSoftInputMode="adjustNothing"
         android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|screenLayout|uiMode"
         android:launchMode="singleTop" />
