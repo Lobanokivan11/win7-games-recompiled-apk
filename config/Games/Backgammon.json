@@ -1,0 +1,39 @@
+{
+  "modules": [
+    {
+      "name": "bckg",
+      "file": "bckg.dll",
+      "sha256": "aff35e2778f20c98eb44874601adc5148ab0ecf142fd0bc653c812575d342953",
+      "base": "0x18000000",
+      "exe": false
+    },
+    {
+      "name": "bckgres",
+      "file": "bckgRes.dll",
+      "sha256": "4fd5de55bdff12e2d4440655593a5c0de60dd0e9cb91d4f7f0c0d03151c757bf",
+      "base": "0x344e0000",
+      "exe": false
+    },
+    {
+      "name": "bckgzm",
+      "file": "bckgzm.exe",
+      "sha256": "4a1ffd4e25558ed2d12afd4d12dcbf8bb2f9c576a325810eaf13fbca6a0167ee",
+      "base": "0x1000000",
+      "exe": true
+    },
+    {
+      "name": "cmnclim",
+      "file": "cmncliM.dll",
+      "sha256": "188387877e20c15ed0dbe662be525d87a8542edfd9aa5c3f2498e1370c51f623",
+      "base": "0x30400000",
+      "exe": false
+    },
+    {
+      "name": "zgmprxy",
+      "file": "zgmprxy.dll",
+      "sha256": "ff96d323aa4e405fd6449a0550a08080939c758c7d7c9f3890c0c23b627a60f2",
+      "base": "0x9e80000",
+      "exe": false
+    }
+  ]
+}

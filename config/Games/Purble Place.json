@@ -1,0 +1,39 @@
+{
+  "modules": [
+    {
+      "name": "cardgames",
+      "file": "CardGames.dll",
+      "sha256": "5197c87179d8c149c828b2132c8caffb79d8a4469fbe3964120391237a4ac68f",
+      "base": "0x400000",
+      "exe": false
+    },
+    {
+      "name": "purbleplace",
+      "file": "PurblePlace.dll",
+      "sha256": "81a89c1d57c64907e70c756196e860927015804daee8380e3d25347dba7c51ae",
+      "base": "0x400000",
+      "exe": false
+    },
+    {
+      "name": "purbleplace",
+      "file": "PurblePlace.exe",
+      "sha256": "f5f698abe7f3e3f815c1e8e790e9c4ad35722dd0f6ead84510f59d87df554716",
+      "base": "0x1000000",
+      "exe": true
+    },
+    {
+      "name": "purbleplace2",
+      "file": "PurblePlace2.dll",
+      "sha256": "f9816801ff866f8436f932b1b2182ba3e60dfd5d33124c429ea4442f30b0606e",
+      "base": "0x400000",
+      "exe": false
+    },
+    {
+      "name": "slc",
+      "file": "slc.dll",
+      "sha256": "7247df2f5f9d0dfab1805ee10e52a6977f52fa38bdaf1b550ea976bba7a441c6",
+      "base": "0x10000000",
+      "exe": false
+    }
+  ]
+}

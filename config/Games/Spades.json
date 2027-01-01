@@ -1,0 +1,39 @@
+{
+  "modules": [
+    {
+      "name": "shvl",
+      "file": "Shvl.dll",
+      "sha256": "e2b6064850ccc9b632ff7d9d4dfde5cdeae77265d1ffbb57005041dd2f403daf",
+      "base": "0x14410000",
+      "exe": false
+    },
+    {
+      "name": "shvlres",
+      "file": "ShvlRes.dll",
+      "sha256": "1d656247fa89a838b5659f4d10bde7b50e9616faecf537fe3971ee4f2b8981f5",
+      "base": "0x3ac00000",
+      "exe": false
+    },
+    {
+      "name": "cmnclim",
+      "file": "cmncliM.dll",
+      "sha256": "188387877e20c15ed0dbe662be525d87a8542edfd9aa5c3f2498e1370c51f623",
+      "base": "0x30400000",
+      "exe": false
+    },
+    {
+      "name": "shvlzm",
+      "file": "shvlzm.exe",
+      "sha256": "5d33442aaa7db46c041b1a2ff2abedf4afa773c1ebc13d759cc09c637978abac",
+      "base": "0x1000000",
+      "exe": true
+    },
+    {
+      "name": "zgmprxy",
+      "file": "zgmprxy.dll",
+      "sha256": "ff96d323aa4e405fd6449a0550a08080939c758c7d7c9f3890c0c23b627a60f2",
+      "base": "0x9e80000",
+      "exe": false
+    }
+  ]
+}

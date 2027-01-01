@@ -1,0 +1,39 @@
+{
+  "modules": [
+    {
+      "name": "chkr",
+      "file": "Chkr.dll",
+      "sha256": "1c71502e7fc22a3ed4557ca5e058c8df0c353c4db4a205109f3397f80d8bb7f6",
+      "base": "0x13f00000",
+      "exe": false
+    },
+    {
+      "name": "chkrres",
+      "file": "ChkrRes.dll",
+      "sha256": "22b2d9a90bf67c026754e9fa492a837243e856319a18df0e8ee88682cead4ce3",
+      "base": "0x338e0000",
+      "exe": false
+    },
+    {
+      "name": "chkrzm",
+      "file": "chkrzm.exe",
+      "sha256": "19160d094f3f5bb33ee29af939a51e3651e319548bcd8779c1db6852a7adee56",
+      "base": "0x1000000",
+      "exe": true
+    },
+    {
+      "name": "cmnclim",
+      "file": "cmncliM.dll",
+      "sha256": "188387877e20c15ed0dbe662be525d87a8542edfd9aa5c3f2498e1370c51f623",
+      "base": "0x30400000",
+      "exe": false
+    },
+    {
+      "name": "zgmprxy",
+      "file": "zgmprxy.dll",
+      "sha256": "ff96d323aa4e405fd6449a0550a08080939c758c7d7c9f3890c0c23b627a60f2",
+      "base": "0x9e80000",
+      "exe": false
+    }
+  ]
+}

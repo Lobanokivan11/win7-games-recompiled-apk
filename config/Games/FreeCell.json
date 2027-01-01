@@ -1,0 +1,25 @@
+{
+  "modules": [
+    {
+      "name": "cardgames",
+      "file": "CardGames.dll",
+      "sha256": "5197c87179d8c149c828b2132c8caffb79d8a4469fbe3964120391237a4ac68f",
+      "base": "0x400000",
+      "exe": false
+    },
+    {
+      "name": "freecell",
+      "file": "FreeCell.exe",
+      "sha256": "dd8023ca40f1ae1a5eb9df6ef89a7cce72b8769b89875330960d43591cd9db37",
+      "base": "0x1000000",
+      "exe": true
+    },
+    {
+      "name": "slc",
+      "file": "slc.dll",
+      "sha256": "7247df2f5f9d0dfab1805ee10e52a6977f52fa38bdaf1b550ea976bba7a441c6",
+      "base": "0x10000000",
+      "exe": false
+    }
+  ]
+}
