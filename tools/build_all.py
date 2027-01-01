@@ -10,26 +10,25 @@ BUILD_TOOLS = ROOT / "ext/android-port-build/tools"
 ANDROID_BUILD_DIR = ROOT / "build/android"
 STAGED_LIBS_DIR = ROOT / "build/multi_libs"
 ASSETS_GAMES_DIR = ROOT / "android/app/assets/games"
-
 BASE_FILES = ROOT / "base-files/win7games32"
 
 GAMES = [
     {"id": "Backgammon",      "title": "Backgammon",       "lib": "port_backgammon",      "exe": "bckgzm.exe",          "src_sub": "Multiplayer/Backgammon"},
     {"id": "Checkers",        "title": "Checkers",         "lib": "port_checkers",        "exe": "chkrzm.exe",          "src_sub": "Multiplayer/Checkers"},
     {"id": "Chess",           "title": "Chess",            "lib": "port_chess",           "exe": "chess.exe",           "src_sub": "Chess"},
-    {"id": "FreeCell",        "title": "FreeCell",         "lib": "port_freeCell",        "exe": "FreeCell.exe",        "src_sub": "FreeCell"},
+    {"id": "FreeCell",        "title": "FreeCell",         "lib": "port_freecell",        "exe": "FreeCell.exe",        "src_sub": "FreeCell"},
     {"id": "Hearts",          "title": "Hearts",           "lib": "port_hearts",          "exe": "Hearts.exe",          "src_sub": "Hearts"},
     {"id": "Mahjong",         "title": "Mahjong",          "lib": "port_mahjong",         "exe": "Mahjong.exe",         "src_sub": "Mahjong"},
     {"id": "Minesweeper",     "title": "Minesweeper",      "lib": "port_minesweeper",     "exe": "Minesweeper.exe",     "src_sub": "Minesweeper"},
     {"id": "Purble_Place",    "title": "Purble Place",     "lib": "port_purble_place",    "exe": "PurblePlace.exe",     "src_sub": "Purble Place"},
     {"id": "Solitaire",       "title": "Solitaire",        "lib": "port_solitaire",       "exe": "Solitaire.exe",       "src_sub": "Solitaire"},
     {"id": "Spades",          "title": "Spades",           "lib": "port_spades",          "exe": "shvlzm.exe",          "src_sub": "Multiplayer/Spades"},
-    {"id": "SpiderSolitaire", "title": "Spider Solitaire", "lib": "port_spiderSolitaire", "exe": "SpiderSolitaire.exe", "src_sub": "SpiderSolitaire"},
+    {"id": "SpiderSolitaire", "title": "Spider Solitaire", "lib": "port_spidersolitaire", "exe": "SpiderSolitaire.exe", "src_sub": "SpiderSolitaire"},
 ]
 
 def run_py(script: Path, *args, env=None):
     cmd = [sys.executable, str(script), *map(str, args)]
-    print("+", " ".join(cmd))
+    print("+", " ".join(cmd), flush=True)
     subprocess.run(cmd, check=True, cwd=ROOT, env=env)
 
 def sync_dir(src: Path, dst: Path):
@@ -38,17 +37,30 @@ def sync_dir(src: Path, dst: Path):
     if src.exists():
         shutil.copytree(src, dst)
 
+def clean_cmake_objects():
+    """Remove intermediate .o files after each .so link to prevent disk exhaustion."""
+    if not ANDROID_BUILD_DIR.exists():
+        return
+    for obj in ANDROID_BUILD_DIR.rglob("*.o"):
+        obj.unlink(missing_ok=True)
+    for d in ("generated", "build/call-protocol-v2"):
+        p = ROOT / d
+        if p.exists():
+            shutil.rmtree(p)
+
 def build_single_library(game: dict):
     gid = game["id"]
     lib_name = game["lib"]
     cache = ROOT / "lifted_cache" / gid
 
-    print(f"\n=== Building native library for {gid} (lib{lib_name}.so) ===")
+    print(f"\n=== Building native library for {gid} (lib{lib_name}.so) ===", flush=True)
 
-    # 1. Restore this game's lifted C, call-protocol/x87 plans, modules.json, and pe_tables.inc
+    # 1. Restore this game's lifted C, call-protocol-v2/x87 plans, modules.json, and pe_tables.inc
     sync_dir(cache / "generated", ROOT / "generated")
-    sync_dir(cache / "build" / "call-protocol", ROOT / "build/call-protocol")
-    sync_dir(cache / "build" / "call-protocol-v2", ROOT / "build/call-protocol-v2")
+    cp_src = cache / "build" / "call-protocol-v2"
+    if not cp_src.exists():
+        cp_src = cache / "build" / "call-protocol"
+    sync_dir(cp_src, ROOT / "build/call-protocol-v2")
     shutil.copy2(cache / "modules.json", ROOT / "config/modules.json")
     shutil.copy2(cache / "pe_tables.inc", ROOT / "android/game/pe_tables.inc")
 
@@ -60,7 +72,8 @@ def build_single_library(game: dict):
     build_cfg["apk"] = "win7games.apk"
     build_json_path.write_text(json.dumps(build_cfg, indent=2), encoding="utf-8")
 
-    # 3. Pass per-game C macros via CFLAGS so port_game.h compiles with this game's exe & logs
+    # 3. Pass per-game C macros & maximize parallel Ninja/CMake jobs
+    jobs = str(os.cpu_count() or 4)
     game_cflags = " ".join([
         f'-DPORT_GAME_NAME=\\"{game["title"]}\\"',
         f'-DPORT_LOG_TAG=\\"{gid}\\"',
@@ -73,14 +86,14 @@ def build_single_library(game: dict):
     env = os.environ.copy()
     env["CFLAGS"] = f"{env.get('CFLAGS', '')} {game_cflags}".strip()
     env["CXXFLAGS"] = f"{env.get('CXXFLAGS', '')} {game_cflags}".strip()
+    env["CMAKE_BUILD_PARALLEL_LEVEL"] = jobs
 
     # 4. Run build_android.py to compile libport_<id>.so
     run_py(BUILD_TOOLS / "build_android.py", env=env)
 
-    # 5. Copy the resulting .so into build/multi_libs/ so the next iteration doesn't overwrite/clean it
+    # 5. Copy the resulting .so into build/multi_libs/ and clean intermediate .o files
     built_so = ANDROID_BUILD_DIR / f"lib{lib_name}.so"
     if not built_so.exists():
-        # Check CMake output subdirectories if build_android.py places it deeper
         matches = list(ANDROID_BUILD_DIR.rglob(f"lib{lib_name}.so"))
         if not matches:
             raise FileNotFoundError(f"Expected {built_so} after build_android.py, but it was not found.")
@@ -88,9 +101,10 @@ def build_single_library(game: dict):
 
     STAGED_LIBS_DIR.mkdir(parents=True, exist_ok=True)
     shutil.copy2(built_so, STAGED_LIBS_DIR / f"lib{lib_name}.so")
+    clean_cmake_objects()
 
 def stage_all_assets():
-    print("\n=== Staging all 11 games' assets into android/app/assets/games/ ===")
+    print("\n=== Staging all 11 games' assets into android/app/assets/games/ ===", flush=True)
     ASSETS_GAMES_DIR.mkdir(parents=True, exist_ok=True)
     for game in GAMES:
         gid = game["id"]
@@ -101,12 +115,9 @@ def stage_all_assets():
         sync_dir(src_dir, dst_dir)
 
 def build_final_apk():
-    print("\n=== Restoring all 11 .so libraries and building win7games.apk ===")
-    # Copy all 11 staged .so files into build/android/ (and wherever build_apk.py stages JNI libs)
+    print("\n=== Restoring all 11 .so libraries and building win7games.apk ===", flush=True)
     for so_file in STAGED_LIBS_DIR.glob("libport_*.so"):
         shutil.copy2(so_file, ANDROID_BUILD_DIR / so_file.name)
-
-    # Run build_apk.py (skipping native rebuild if supported, or packaging all staged libs)
     run_py(BUILD_TOOLS / "build_apk.py")
 
 if __name__ == "__main__":
@@ -118,4 +129,4 @@ if __name__ == "__main__":
 
     stage_all_assets()
     build_final_apk()
-    print("\nDone! APK built at build/apk/win7games.apk")
+    print("\nDone! APK built at build/apk/win7games.apk", flush=True)
