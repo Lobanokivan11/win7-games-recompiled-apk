@@ -1,0 +1,118 @@
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LIFTER = ROOT / "ext/x86-recomp-lifter"
+PCRECOMP = LIFTER / "reference/pcrecomp/tools"
+BUILD_TOOLS = ROOT / "ext/android-port-build/tools"
+
+GAMES = [
+    {"id": "Backgammon",      "exe": "bckgzm.exe"},
+    {"id": "Checkers",        "exe": "chkrzm.exe"},
+    {"id": "Chess",           "exe": "chess.exe"},
+    {"id": "FreeCell",        "exe": "FreeCell.exe"},
+    {"id": "Hearts",          "exe": "Hearts.exe"},
+    {"id": "Mahjong",         "exe": "Mahjong.exe"},
+    {"id": "Minesweeper",     "exe": "Minesweeper.exe"},
+    {"id": "Purble_Place",    "exe": "PurblePlace.exe"},
+    {"id": "Solitaire",       "exe": "Solitaire.exe"},
+    {"id": "Spades",          "exe": "shvlzm.exe"},
+    {"id": "SpiderSolitaire", "exe": "SpiderSolitaire.exe"},
+]
+
+def sha256_file(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def run_py(script: Path, *args):
+    cmd = [sys.executable, str(script), *map(str, args)]
+    print("+", " ".join(cmd))
+    subprocess.run(cmd, check=True, cwd=ROOT)
+
+def generate_modules_json(game_dir: Path, exe_name: str) -> dict:
+    modules = []
+    used_names = set()
+    for p in sorted(game_dir.iterdir()):
+        if p.suffix.lower() not in (".exe", ".dll"):
+            continue
+        is_exe = p.name.lower() == exe_name.lower()
+        base_name = p.stem.lower()
+        if base_name in used_names:
+            base_name = f"{base_name}_{p.suffix.lower().lstrip('.')}"
+        used_names.add(base_name)
+
+        pe_tmp = ROOT / "build/tmp_pe.json"
+        pe_tmp.parent.mkdir(parents=True, exist_ok=True)
+        run_py(PCRECOMP / "pe/pe_analyze.py", p, "--json", pe_tmp)
+        pe_info = json.loads(pe_tmp.read_text(encoding="utf-8"))
+        image_base = hex(pe_info.get("image_base", 0x400000))
+
+        modules.append({
+            "name": base_name,
+            "file": p.name,
+            "sha256": sha256_file(p),
+            "base": image_base,
+            "exe": is_exe,
+        })
+    return {"modules": modules}
+
+def lift_game_to_cache(game: dict):
+    gid = game["id"]
+    exe_name = game["exe"]
+    game_dir = ROOT / "game_files" / gid
+    if not game_dir.is_dir():
+        raise FileNotFoundError(f"Missing game folder: {game_dir}")
+
+    print(f"\n=== Analyzing & Lifting {gid} ===")
+    for d in (ROOT / "generated", ROOT / "build/call-protocol", ROOT / "analysis" / gid):
+        if d.exists():
+            shutil.rmtree(d)
+    (ROOT / "analysis" / gid).mkdir(parents=True, exist_ok=True)
+
+    # 1. Build modules.json & set edition in build.json
+    modules_cfg = generate_modules_json(game_dir, exe_name)
+    (ROOT / "config/modules.json").write_text(json.dumps(modules_cfg, indent=2), encoding="utf-8")
+
+    build_json = ROOT / "android/game/build.json"
+    bcfg = json.loads(build_json.read_text(encoding="utf-8"))
+    bcfg["edition"] = gid
+    bcfg["library"] = f"port_{gid}"
+    build_json.write_text(json.dumps(bcfg, indent=2), encoding="utf-8")
+
+    # 2. Run function discovery + lift for each module
+    for mod in modules_cfg["modules"]:
+        bin_path = game_dir / mod["file"]
+        mname = mod["name"]
+        adir = ROOT / "analysis" / gid
+        vtables = adir / f"{mname}_vtables.json"
+        funcs = adir / f"{mname}_funcs.json"
+        aug = adir / f"{mname}_aug.json"
+        gaps = adir / f"{mname}_gaps.json"
+
+        run_py(PCRECOMP / "cpp/vtable_scan.py", bin_path, "-o", vtables)
+        run_py(PCRECOMP / "disasm/disasm32.py", bin_path, "-o", funcs)
+        run_py(LIFTER / "tools/augment_catalog.py", bin_path, funcs, vtables, "-o", aug)
+        run_py(LIFTER / "tools/gap_seeds.py", bin_path, aug, "-o", gaps)
+
+    # 3. Run your lift driver (emits C into generated/), then make_pe_tables & call_protocol
+    run_py(ROOT / "tools/run_lift.py", game_dir)
+    run_py(BUILD_TOOLS / "make_pe_tables.py")
+    run_py(LIFTER / "tools/call_protocol.py", "--out", ROOT / "build/call-protocol/summary.json")
+
+    # 4. Save everything into lifted_cache/<gid>/
+    cache = ROOT / "lifted_cache" / gid
+    if cache.exists():
+        shutil.rmtree(cache)
+    cache.mkdir(parents=True)
+    shutil.copytree(ROOT / "generated", cache / "generated")
+    if (ROOT / "build/call-protocol").exists():
+        shutil.copytree(ROOT / "build/call-protocol", cache / "build/call-protocol")
+    shutil.copy2(ROOT / "config/modules.json", cache / "modules.json")
+    shutil.copy2(ROOT / "android/game/pe_tables.inc", cache / "pe_tables.inc")
+
+if __name__ == "__main__":
+    for g in GAMES:
+        lift_game_to_cache(g)
