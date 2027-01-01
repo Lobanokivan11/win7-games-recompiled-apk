@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "app": {
-    "label": "My Game",
-    "title": "My Game",
-    "logTag": "MyGame",
-    "storage": "MyGame",
+    "label": "Windows 7 Games",
+    "title": "Windows 7 Games",
+    "logTag": "win7games",
+    "storage": "win7games",
     "github": "",
     "languages": [
       "en",
