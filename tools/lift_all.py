@@ -127,7 +127,7 @@ def lift_game_to_cache(game: dict):
     cp_v2 = ROOT / "build/call-protocol-v2"
     try:
         run_py(LIFTER / "tools/call_protocol.py", "--out", cp_v2 / "summary.json")
-        run_py(LIFTER / "tools/x87_locals.py", "--out", cp_v2 / "x87.json")
+        run_py(LIFTER / "tools/x87_locals.py", "--out", cp_v2 / "x87-v3.json")
     except subprocess.CalledProcessError as e:
         print(f"WARNING: call_protocol/x87_locals failed ({e.returncode}) for {gid}; continuing.", flush=True)
 
